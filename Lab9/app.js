@@ -59,6 +59,12 @@ export async function getTrailNames(ids) {
    ---------------------------------------------------------------------- */
 
 export async function getTrailSafe(id) {
+  try{
+    const trail = await fetchTrail(id);
+    return trail;
+  }catch{
+    return null;
+  }
 
 }
 
