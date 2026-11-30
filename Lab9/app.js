@@ -137,5 +137,13 @@ export async function withTimeout(promise, ms) {
    ---------------------------------------------------------------------- */
 
 export function uiState({ loading, error, items }) {
-
+  if (loading){
+    return "loading";
+  }else if (error){
+    return "error";
+  }else if(!items || items.length == 0){
+    return "empty";
+  }else{
+    return "loaded";
+  }
 }
