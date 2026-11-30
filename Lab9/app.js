@@ -19,7 +19,8 @@ import { fetchTrail, delay } from "./api.js";
    ---------------------------------------------------------------------- */
 
 export async function getTrailName(id) {
-
+  const trail = await fetchTrail(id);
+  return trail.name;
 }
 
 
