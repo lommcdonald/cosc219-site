@@ -112,7 +112,11 @@ export async function loadSome(ids) {
    ---------------------------------------------------------------------- */
 
 export async function withTimeout(promise, ms) {
+  const timeout = delay(ms).then(() => {
+    throw new Error("Timed out");
+  });
 
+  return await Promise.race([promise, timeout]);
 }
 
 
