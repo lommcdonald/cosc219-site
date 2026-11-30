@@ -40,7 +40,9 @@ export async function getTrailName(id) {
    ---------------------------------------------------------------------- */
 
 export async function getTrailNames(ids) {
-
+  const promises = ids.map(id => getTrailName(id));
+  const names = await Promise.all(promises);
+  return names;
 }
 
 
