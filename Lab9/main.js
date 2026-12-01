@@ -5,16 +5,31 @@
 
 // import TRAIL_IDS from ./api.js
 // import loadSome and uiState from ./app.js
-
+import{TRAIL_IDS, fetchTrail} from "./api.js";
+import{loadSome, uiState} from "./app.js";
 
 /* Collect the four state panels by id. */
-
+const panels = {
+  loading: document.querySelector("#state-loading"),
+  error: document.querySelector("#state-error"),
+  empty: document.querySelector("#state-empty"),
+  loaded: document.querySelector("#state-loaded")
+};
+//show("loading");
 
 /* show(state) — toggle d-none so exactly ONE panel is visible.
 
    Bootstrap's d-none is display:none, so this needs no CSS of your own:
      el.classList.toggle("d-none", name !== state);
 */
+function show(state){
+  panels.loading.classList.add("d-none");
+  panels.error.classList.add("d-none");
+  panels.empty.classList.add("d-none");
+  panels.loaded.classList.add("d-none");
+
+  panels[state].classList.remove("d-none");
+}
 
 
 /* card(trail) — one column holding a .card.
@@ -22,7 +37,21 @@
    You may build the card's shell with a template string, because it
    contains no data. The trail's name and description go in AFTERWARDS
    with textContent. Lab 7's rule has not changed. */
+function card(trail){
+  const col= document.createElement("div");
+  col.className = "col";
 
+  col.innerHTML = `
+  <div class="card p-3">
+    <h2 class="h5"></h2>
+    <p></p>
+  </div>`;
+
+  col.querySelector("h2").textContent = trail.name;
+  col.querySelector("p").textContent = `${trail.km} km - ${trail.rating}`
+
+  return col;
+}
 
 /* load() — the sequence:
 
@@ -32,6 +61,35 @@
      4. show that state
      5. if anything throws, put the message in the error panel and show it
 */
+async function load() {
+    show("loading");
+
+    try {
+        const promises = TRAIL_IDS.map(id => fetchTrail(id));
+        const trails = await Promise.all(promises);
+
+        const state = uiState({ items: trails });
+
+        panels.loaded.textContent = "";
+
+        if (state === "loaded") {
+            for (const trail of trails) {
+                panels.loaded.append(card(trail));
+            }
+        }
+
+        show(state);
+
+    } catch (error) {
+        panels.error.textContent = error.message;
+        show("error");
+    }
+}
+
 
 
 /* Wire the Load button, then call load() once so the page is not blank. */
+const loadBtn = document.querySelector("#load-btn");
+loadBtn.addEventListener("click", load);
+
+load();
